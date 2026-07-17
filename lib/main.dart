@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'screens/learner_login.dart';
-import 'screens/admin_login.dart';
+import 'screens/learner/login_screen.dart';
+import 'screens/admin/login_screen.dart';
 import 'screens/signup_screen.dart';
 import 'theme/app_theme.dart';
 
