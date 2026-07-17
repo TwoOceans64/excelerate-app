@@ -11,7 +11,8 @@ import 'learner/program_details.dart';
 import 'common/profile_screen.dart';
 
 class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+  final String phoneNumber; // ✅ added
+  const MainNavigation({super.key, required this.phoneNumber});
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -20,13 +21,23 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
 
-  // Learner tabs
-  final List<Widget> _learnerScreens = const [
-    LearnerHomeScreen(),
-    LearnerProgramListingScreen(),
-    LearnerProgramDetailsScreen(),
-    ProfileScreen(),
-  ];
+  late final List<Widget> _learnerScreens;
+
+  @override
+  void initState() {
+    super.initState();
+    _learnerScreens = [
+      const LearnerHomeScreen(),
+      LearnerProgramListingScreen(phoneNumber: widget.phoneNumber), // ✅ fixed
+      const LearnerProgramDetailsScreen(
+        title: "Flutter Virtual Internship",
+        duration: "8 Weeks",
+        level: "Intermediate",
+        skills: "Learn Flutter, Dart, Firebase",
+      ),
+      const ProfileScreen(),
+    ];
+  }
 
   // Admin tabs
   final List<Widget> _adminScreens = const [
