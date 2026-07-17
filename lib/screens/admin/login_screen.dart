@@ -19,7 +19,8 @@ class AdminLoginScreen extends StatelessWidget {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {
-                // TODO: Add admin login logic here
+                // For now, just navigate to Learner Login to test
+                Navigator.pushNamed(context, '/learnerLogin');
               },
               child: const Text("Login"),
             ),

@@ -28,7 +28,26 @@ class LearnerLoginScreen extends StatelessWidget {
                     obscureText: true,
                   ),
                   const SizedBox(height: 16),
-                  ElevatedButton(onPressed: () {}, child: const Text("Login")),
+                  ElevatedButton(
+                    onPressed: () {
+                      // For now, navigate to Admin Login to test
+                      Navigator.pushNamed(context, '/adminLogin');
+                    },
+                    child: const Text("Login"),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/signup');
+                    },
+                    child: const Text("Don't have an account? Sign up"),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/adminLogin');
+                    },
+                    child: const Text("Switch to Admin Login"),
+                  ),
                 ],
               ),
             ),
