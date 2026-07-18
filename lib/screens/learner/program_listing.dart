@@ -4,8 +4,7 @@ import '../../theme/app_theme.dart';
 import 'program_details.dart'; // import the details screen
 
 class LearnerProgramListingScreen extends StatelessWidget {
-  final String phoneNumber;
-  const LearnerProgramListingScreen({super.key, required this.phoneNumber});
+  const LearnerProgramListingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,18 +18,7 @@ class LearnerProgramListingScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ✅ Display the phone number at the top
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                "Your phone: $phoneNumber",
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            // ✅ Removed phone number display here
 
             // Filter chips
             Padding(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
 class LearnerProgramDetailsScreen extends StatelessWidget {
+  final String programId; // ✅ Firestore program document ID
   final String title;
   final String duration;
   final String level;
@@ -9,6 +10,7 @@ class LearnerProgramDetailsScreen extends StatelessWidget {
 
   const LearnerProgramDetailsScreen({
     super.key,
+    required this.programId,
     required this.title,
     required this.duration,
     required this.level,
@@ -65,11 +67,13 @@ class LearnerProgramDetailsScreen extends StatelessWidget {
                   minimumSize: const Size.fromHeight(45),
                 ),
                 onPressed: () {
-                  ScaffoldMessenger.of(
+                  Navigator.pushNamed(
                     context,
-                  ).showSnackBar(SnackBar(content: Text("Enrolled in $title")));
+                    '/applyForm',
+                    arguments: programId, // ✅ Pass programId to ApplyFormScreen
+                  );
                 },
-                child: const Text("Enroll"),
+                child: const Text("Apply Now"),
               ),
               const SizedBox(height: 12),
               OutlinedButton(

@@ -45,10 +45,8 @@ class AdminLoginScreen extends StatelessWidget {
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const MainNavigation(
-                          phoneNumber: "000-000-0000", // placeholder
-                          isAdmin: true,
-                        ),
+                        builder: (context) =>
+                            const MainNavigation(isAdmin: true),
                       ),
                     );
                   },

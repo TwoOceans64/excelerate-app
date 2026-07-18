@@ -54,10 +54,8 @@ class LearnerLoginScreen extends StatelessWidget {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const MainNavigation(
-                            phoneNumber: "000-000-0000", // placeholder
-                            isAdmin: false,
-                          ),
+                          builder: (context) =>
+                              const MainNavigation(isAdmin: false),
                         ),
                       );
                     },

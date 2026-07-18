@@ -19,6 +19,7 @@ dependencies:
   firebase_storage: ^13.4.5   # ✅ Added for CV uploads
   file_picker: ^6.1.1         # ✅ Added for selecting CV files
   url_launcher: ^6.3.0        # ✅ Added for opening CV links
+  image_picker: ^1.0.7        # ✅ Added for profile picture uploads
 
 dev_dependencies:
   flutter_test:
@@ -29,4 +30,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/excelerate_logo.png
+
 

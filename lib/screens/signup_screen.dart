@@ -67,12 +67,11 @@ class _SignupScreenState extends State<SignupScreen> {
             'createdAt': FieldValue.serverTimestamp(),
           });
 
-      // Navigate to learner home
+      // Navigate to learner program listing (no phoneNumber required anymore)
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) =>
-              LearnerProgramListingScreen(phoneNumber: phoneNumber),
+          builder: (context) => const LearnerProgramListingScreen(),
         ),
       );
     } on FirebaseAuthException catch (e) {

@@ -14,14 +14,9 @@ import 'learner/profile_screen.dart'; // ✅ Learner profile
 import 'learner/settings_screen.dart'; // ✅ Learner settings
 
 class MainNavigation extends StatefulWidget {
-  final String phoneNumber;
   final bool isAdmin; // ✅ determines which flow to show
 
-  const MainNavigation({
-    super.key,
-    required this.phoneNumber,
-    required this.isAdmin,
-  });
+  const MainNavigation({super.key, required this.isAdmin});
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -37,7 +32,7 @@ class _MainNavigationState extends State<MainNavigation> {
     super.initState();
     _learnerScreens = [
       const LearnerHomeScreen(),
-      LearnerProgramListingScreen(phoneNumber: widget.phoneNumber),
+      const LearnerProgramListingScreen(),
       const LearnerProgramDetailsScreen(
         programId: "TEST_PROGRAM_ID", // ✅ placeholder programId
         title: "Flutter Virtual Internship",
@@ -77,6 +72,10 @@ class _MainNavigationState extends State<MainNavigation> {
     final screens = widget.isAdmin ? _adminScreens : _learnerScreens;
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text("Dashboard"),
+        backgroundColor: Colors.deepPurple,
+      ),
       body: Container(
         decoration: BoxDecoration(gradient: AppTheme.excelerateGradient),
         child: screens[_selectedIndex],
