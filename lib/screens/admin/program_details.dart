@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
 
 class AdminProgramDetailsScreen extends StatelessWidget {
-  const AdminProgramDetailsScreen({super.key});
+  final String programId; // ✅ Firestore document ID
+  final String title;
+  final String duration;
+  final String level;
+  final String skills;
+
+  const AdminProgramDetailsScreen({
+    super.key,
+    required this.programId,
+    required this.title,
+    required this.duration,
+    required this.level,
+    required this.skills,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -10,7 +23,7 @@ class AdminProgramDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Admin Program Details"),
+        title: Text("Admin Program: $title"),
         backgroundColor: Colors.deepPurple,
       ),
       body: Container(
@@ -20,15 +33,18 @@ class AdminProgramDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Flutter Virtual Internship",
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
-              const Text("Applicants: 120 Candidates"),
-              const Text("Duration: 8 Weeks"),
-              const Text("Role: Mobile App Engineering Intern"),
-              const Text("Key Requirements: Flutter, Dart, Firebase"),
+              Text("Program ID: $programId"),
+              Text("Duration: $duration"),
+              Text("Level: $level"),
+              Text("Skills: $skills"),
               const SizedBox(height: 24),
 
               // Circular progress chart

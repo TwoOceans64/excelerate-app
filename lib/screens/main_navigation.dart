@@ -39,6 +39,7 @@ class _MainNavigationState extends State<MainNavigation> {
       const LearnerHomeScreen(),
       LearnerProgramListingScreen(phoneNumber: widget.phoneNumber),
       const LearnerProgramDetailsScreen(
+        programId: "TEST_PROGRAM_ID", // ✅ placeholder programId
         title: "Flutter Virtual Internship",
         duration: "8 Weeks",
         level: "Intermediate",
@@ -53,7 +54,13 @@ class _MainNavigationState extends State<MainNavigation> {
   final List<Widget> _adminScreens = const [
     AdminDashboardScreen(),
     AdminProgramListingScreen(),
-    AdminProgramDetailsScreen(),
+    AdminProgramDetailsScreen(
+      programId: "TEST_PROGRAM_ID", // ✅ placeholder programId
+      title: "Flutter Virtual Internship",
+      duration: "8 Weeks",
+      level: "Intermediate",
+      skills: "Learn Flutter, Dart, Firebase",
+    ),
     AdminProfileScreen(), // ✅ admin profile
     AdminSettingsScreen(), // ✅ admin settings
   ];

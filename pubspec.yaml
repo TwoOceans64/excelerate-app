@@ -16,6 +16,9 @@ dependencies:
   firebase_core: ^4.12.1
   firebase_auth: ^6.5.6
   cloud_firestore: ^6.7.1
+  firebase_storage: ^13.4.5   # ✅ Added for CV uploads
+  file_picker: ^6.1.1         # ✅ Added for selecting CV files
+  url_launcher: ^6.3.0        # ✅ Added for opening CV links
 
 dev_dependencies:
   flutter_test:
@@ -26,3 +29,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/excelerate_logo.png
+

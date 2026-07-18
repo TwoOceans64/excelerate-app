@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../theme/app_theme.dart';
 import 'program_details.dart'; // import the details screen
 
@@ -8,21 +9,6 @@ class LearnerProgramListingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final internships = [
-      {
-        "title": "Flutter Virtual Internship",
-        "duration": "8 weeks",
-        "level": "Intermediate",
-        "skills": "Learn Flutter, Dart, Firebase",
-      },
-      {
-        "title": "Prompt Engineering Research Internship",
-        "duration": "12 weeks",
-        "level": "Advanced",
-        "skills": "AI Prompt Engineering, Research, Workflow Automation",
-      },
-    ];
-
     return Scaffold(
       appBar: AppBar(
         title: const Text("Available Internships"),
@@ -60,61 +46,85 @@ class LearnerProgramListingScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Program cards
+            // Program cards from Firestore
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: internships.length,
-                itemBuilder: (context, index) {
-                  final program = internships[index];
-                  return Card(
-                    elevation: 3,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            program["title"]!,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text("${program["duration"]} • ${program["level"]}"),
-                          const SizedBox(height: 8),
-                          Text("Skills: ${program["skills"]}"),
-                          const SizedBox(height: 12),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.orange,
+              child: StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('programs')
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Center(child: Text("Error loading programs"));
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  final programs = snapshot.data!.docs;
+
+                  if (programs.isEmpty) {
+                    return const Center(child: Text("No programs available"));
+                  }
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: programs.length,
+                    itemBuilder: (context, index) {
+                      final program = programs[index];
+                      final data = program.data() as Map<String, dynamic>;
+
+                      return Card(
+                        elevation: 3,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                data["title"] ?? "Untitled",
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        LearnerProgramDetailsScreen(
-                                          title: program["title"]!,
-                                          duration: program["duration"]!,
-                                          level: program["level"]!,
-                                          skills: program["skills"]!,
-                                        ),
+                              const SizedBox(height: 8),
+                              Text("${data["duration"]} • ${data["level"]}"),
+                              const SizedBox(height: 8),
+                              Text("Skills: ${data["skills"]}"),
+                              const SizedBox(height: 12),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.orange,
                                   ),
-                                );
-                              },
-                              child: const Text("View Details"),
-                            ),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            LearnerProgramDetailsScreen(
+                                              programId:
+                                                  program.id, // ✅ Firestore ID
+                                              title: data["title"] ?? "",
+                                              duration: data["duration"] ?? "",
+                                              level: data["level"] ?? "",
+                                              skills: data["skills"] ?? "",
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text("View Details"),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

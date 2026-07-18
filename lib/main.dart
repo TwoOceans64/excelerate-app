@@ -12,8 +12,10 @@ import 'screens/admin/dashboard_screen.dart';
 import 'screens/admin/program_listing.dart';
 import 'screens/admin/program_details.dart';
 import 'screens/admin/profile_screen.dart'; // ✅ Admin profile
+import 'screens/admin/review_applications_screen.dart'; // ✅ new import
 import 'screens/signup_screen.dart';
 import 'screens/main_navigation.dart'; // bottom nav wrapper
+import 'screens/admin/add_program_screen.dart'; // ✅ New Add Program screen
 import 'theme/app_theme.dart';
 
 void main() async {
@@ -51,22 +53,48 @@ class MyApp extends StatelessWidget {
         // Admin flow
         '/home': (context) => const AdminDashboardScreen(),
         '/adminProgramListing': (context) => const AdminProgramListingScreen(),
-        '/adminProgramDetails': (context) => const AdminProgramDetailsScreen(),
-        '/adminProfile': (context) =>
-            const AdminProfileScreen(), // ✅ Admin profile route
+        '/adminProgramDetails': (context) {
+          final args =
+              ModalRoute.of(context)!.settings.arguments
+                  as Map<String, dynamic>;
+          return AdminProgramDetailsScreen(
+            programId: args['programId'],
+            title: args['title'],
+            duration: args['duration'],
+            level: args['level'],
+            skills: args['skills'],
+          );
+        },
+        '/reviewApplications': (context) {
+          final args =
+              ModalRoute.of(context)!.settings.arguments
+                  as Map<String, dynamic>;
+          return ReviewApplicationsScreen(
+            programId: args['programId'],
+            programTitle: args['programTitle'],
+          );
+        },
+        '/adminProfile': (context) => const AdminProfileScreen(),
+        '/addProgram': (context) => const AddProgramScreen(),
+
         // Learner flow
         '/learnerHome': (context) => const LearnerHomeScreen(),
         '/learnerProgramListing': (context) =>
             const LearnerProgramListingScreen(phoneNumber: "000-000-0000"),
-        '/learnerProgramDetails': (context) =>
-            const LearnerProgramDetailsScreen(
-              title: "Flutter Virtual Internship",
-              duration: "8 Weeks",
-              level: "Intermediate",
-              skills: "Learn Flutter, Dart, Firebase",
-            ),
-        '/learnerProfile': (context) =>
-            const LearnerProfileScreen(), // ✅ Learner profile route
+        '/learnerProgramDetails': (context) {
+          final args =
+              ModalRoute.of(context)!.settings.arguments
+                  as Map<String, dynamic>;
+          return LearnerProgramDetailsScreen(
+            programId: args['programId'],
+            title: args['title'],
+            duration: args['duration'],
+            level: args['level'],
+            skills: args['skills'],
+          );
+        },
+        '/learnerProfile': (context) => const LearnerProfileScreen(),
+
         // Main navigation wrapper
         '/mainNav': (context) =>
             const MainNavigation(phoneNumber: "000-000-0000", isAdmin: false),

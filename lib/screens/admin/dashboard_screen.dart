@@ -88,6 +88,13 @@ class AdminDashboardScreen extends StatelessWidget {
                   Navigator.pushNamed(context, '/adminProgramListing'),
               child: const Text("Go to Program Listing"),
             ),
+
+            const SizedBox(height: 24),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+              onPressed: () => Navigator.pushNamed(context, '/addProgram'),
+              child: const Text("Add New Internship Program"),
+            ),
           ],
         ),
       ),
