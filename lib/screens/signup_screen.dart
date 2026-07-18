@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../theme/app_theme.dart';
 import 'package:my_first_app/screens/learner/program_listing.dart';
-import 'package:my_first_app/screens/admin/dashboard_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -15,10 +16,12 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _fullNameController = TextEditingController();
+  final TextEditingController _surnameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
-  String? email;
-  String? _selectedCountryCode = '+27'; // default South Africa
-  String _selectedRole = 'Learner'; // default role
+  String _selectedCountryCode = '+27'; // default South Africa
+  bool _loading = false;
 
   final List<Map<String, String>> _countryCodes = [
     {'name': 'South Africa', 'code': '+27'},
@@ -34,6 +37,52 @@ class _SignupScreenState extends State<SignupScreen> {
     {'name': 'Brazil', 'code': '+55'},
     {'name': 'Australia', 'code': '+61'},
   ];
+
+  Future<void> _signup() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _loading = true);
+
+    try {
+      // Create user in Firebase Auth
+      UserCredential userCredential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim(),
+          );
+
+      final phoneNumber =
+          '$_selectedCountryCode ${_phoneController.text.trim()}';
+
+      // Save user details in Firestore
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userCredential.user!.uid)
+          .set({
+            'fullName': _fullNameController.text.trim(),
+            'surname': _surnameController.text.trim(),
+            'email': _emailController.text.trim(),
+            'phoneNumber': phoneNumber,
+            'role': 'learner', // ✅ force learner role
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+
+      // Navigate to learner home
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              LearnerProgramListingScreen(phoneNumber: phoneNumber),
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message ?? "Signup failed")));
+    } finally {
+      setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +105,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       // Excelerate styled logo
                       Column(
                         children: [
-                          Text(
+                          const Text(
                             "Excelerate",
                             style: TextStyle(
                               fontSize: 28,
@@ -96,8 +145,24 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
 
                       TextFormField(
+                        controller: _fullNameController,
+                        decoration: const InputDecoration(
+                          labelText: "Full Name",
+                        ),
+                        validator: (value) => value!.isEmpty
+                            ? 'Please enter your full name'
+                            : null,
+                      ),
+                      TextFormField(
+                        controller: _surnameController,
+                        decoration: const InputDecoration(labelText: "Surname"),
+                        validator: (value) =>
+                            value!.isEmpty ? 'Please enter your surname' : null,
+                      ),
+                      TextFormField(
+                        controller: _emailController,
                         decoration: const InputDecoration(labelText: "Email"),
-                        onSaved: (value) => email = value,
+                        keyboardType: TextInputType.emailAddress,
                         validator: (value) =>
                             value!.isEmpty ? 'Please enter your email' : null,
                       ),
@@ -123,7 +188,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       const SizedBox(height: 16),
 
                       DropdownButtonFormField<String>(
-                        value: _selectedCountryCode, // ✅ fixed
+                        value: _selectedCountryCode,
                         decoration: const InputDecoration(
                           labelText: "Country Code",
                           border: OutlineInputBorder(),
@@ -137,9 +202,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           );
                         }).toList(),
                         onChanged: (value) {
-                          setState(() {
-                            _selectedCountryCode = value;
-                          });
+                          setState(() => _selectedCountryCode = value!);
                         },
                       ),
                       const SizedBox(height: 16),
@@ -155,66 +218,15 @@ class _SignupScreenState extends State<SignupScreen> {
                             ? 'Please enter your phone number'
                             : null,
                       ),
-                      const SizedBox(height: 16),
-
-                      // Role selection
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Radio<String>(
-                            value: 'Learner',
-                            groupValue: _selectedRole,
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedRole = value!;
-                              });
-                            },
-                          ),
-                          const Text("Learner"),
-                          Radio<String>(
-                            value: 'Admin',
-                            groupValue: _selectedRole,
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedRole = value!;
-                              });
-                            },
-                          ),
-                          const Text("Admin"),
-                        ],
-                      ),
-
                       const SizedBox(height: 20),
+
                       ElevatedButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            _formKey.currentState!.save();
-                            final phoneNumber =
-                                '$_selectedCountryCode ${_phoneController.text}';
-                            debugPrint("User phone: $phoneNumber");
-                            // Navigate based on role
-                            if (_selectedRole == 'Learner') {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      LearnerProgramListingScreen(
-                                        phoneNumber: phoneNumber,
-                                      ),
-                                ),
-                              );
-                            } else {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const AdminDashboardScreen(),
-                                ),
-                              );
-                            }
-                          }
-                        },
-                        child: const Text("Sign Up"),
+                        onPressed: _loading ? null : _signup,
+                        child: _loading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : const Text("Sign Up"),
                       ),
                     ],
                   ),
