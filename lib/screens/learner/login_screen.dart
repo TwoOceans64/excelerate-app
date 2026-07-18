@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../main_navigation.dart'; // ✅ import so we can navigate correctly
 
 class LearnerLoginScreen extends StatelessWidget {
   const LearnerLoginScreen({super.key});
@@ -14,12 +15,17 @@ class LearnerLoginScreen extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
+            elevation: 4,
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text("Welcome back", style: TextStyle(fontSize: 20)),
+                  const Text(
+                    "Welcome back",
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
                   TextField(
                     decoration: const InputDecoration(labelText: "Email"),
                   ),
@@ -27,13 +33,43 @@ class LearnerLoginScreen extends StatelessWidget {
                     decoration: const InputDecoration(labelText: "Password"),
                     obscureText: true,
                   ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {
+                        // Forgot password logic here
+                      },
+                      child: const Text("Forgot Password?"),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple,
+                      minimumSize: const Size.fromHeight(45),
+                    ),
                     onPressed: () {
-                      // For now, navigate to Admin Login to test
-                      Navigator.pushNamed(context, '/adminLogin');
+                      // ✅ Navigate into learner flow
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MainNavigation(
+                            phoneNumber: "000-000-0000", // placeholder
+                            isAdmin: false,
+                          ),
+                        ),
+                      );
                     },
                     child: const Text("Login"),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.login, color: Colors.redAccent),
+                    label: const Text("Continue with Google"),
+                    onPressed: () {
+                      // Google sign-in logic here
+                    },
                   ),
                   const SizedBox(height: 12),
                   TextButton(

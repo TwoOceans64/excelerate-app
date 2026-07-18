@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
 
 class AdminProgramListingScreen extends StatelessWidget {
   const AdminProgramListingScreen({super.key});
@@ -7,28 +6,71 @@ class AdminProgramListingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Admin Program Listing")),
+      appBar: AppBar(
+        title: const Text("Admin Program Listing"),
+        backgroundColor: Colors.deepPurple,
+      ),
       body: Container(
-        decoration: BoxDecoration(gradient: AppTheme.excelerateGradient),
+        color: Colors.white,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            ListTile(
-              title: const Text("Flutter Virtual Internship"),
-              subtitle: const Text("Intermediate • 8 weeks • 75% progress"),
-              trailing: ElevatedButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, '/adminProgramDetails'),
-                child: const Text("View"),
+            Card(
+              child: ListTile(
+                title: const Text("Flutter Virtual Internship"),
+                subtitle: const Text("Intermediate • 8 Weeks • 75% progress"),
+                trailing: Wrap(
+                  spacing: 8,
+                  children: [
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.deepPurple,
+                      ),
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/adminProgramDetails');
+                      },
+                      child: const Text("Edit"),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.orange,
+                      ),
+                      onPressed: () {
+                        // Add publish logic here
+                      },
+                      child: const Text("Publish"),
+                    ),
+                  ],
+                ),
               ),
             ),
-            ListTile(
-              title: const Text("Prompt Engineering Research Internship"),
-              subtitle: const Text("Advanced • 12 weeks • 60% progress"),
-              trailing: ElevatedButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, '/adminProgramDetails'),
-                child: const Text("View"),
+            Card(
+              child: ListTile(
+                title: const Text("Prompt Engineering Research Internship"),
+                subtitle: const Text("Advanced • 12 Weeks • 60% progress"),
+                trailing: Wrap(
+                  spacing: 8,
+                  children: [
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.deepPurple,
+                      ),
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/adminProgramDetails');
+                      },
+                      child: const Text("Edit"),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.orange,
+                      ),
+                      onPressed: () {
+                        // Add publish logic here
+                      },
+                      child: const Text("Publish"),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

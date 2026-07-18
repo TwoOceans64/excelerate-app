@@ -5,14 +5,23 @@ import '../theme/app_theme.dart';
 import 'admin/dashboard_screen.dart';
 import 'admin/program_listing.dart';
 import 'admin/program_details.dart';
+import 'admin/profile_screen.dart'; // ✅ Admin profile
+import 'admin/settings_screen.dart'; // ✅ Admin settings
 import 'learner/home_screen.dart';
 import 'learner/program_listing.dart';
 import 'learner/program_details.dart';
-import 'common/profile_screen.dart';
+import 'learner/profile_screen.dart'; // ✅ Learner profile
+import 'learner/settings_screen.dart'; // ✅ Learner settings
 
 class MainNavigation extends StatefulWidget {
-  final String phoneNumber; // ✅ added
-  const MainNavigation({super.key, required this.phoneNumber});
+  final String phoneNumber;
+  final bool isAdmin; // ✅ determines which flow to show
+
+  const MainNavigation({
+    super.key,
+    required this.phoneNumber,
+    required this.isAdmin,
+  });
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -28,14 +37,15 @@ class _MainNavigationState extends State<MainNavigation> {
     super.initState();
     _learnerScreens = [
       const LearnerHomeScreen(),
-      LearnerProgramListingScreen(phoneNumber: widget.phoneNumber), // ✅ fixed
+      LearnerProgramListingScreen(phoneNumber: widget.phoneNumber),
       const LearnerProgramDetailsScreen(
         title: "Flutter Virtual Internship",
         duration: "8 Weeks",
         level: "Intermediate",
         skills: "Learn Flutter, Dart, Firebase",
       ),
-      const ProfileScreen(),
+      const LearnerProfileScreen(), // ✅ learner profile
+      const LearnerSettingsScreen(), // ✅ learner settings
     ];
   }
 
@@ -44,11 +54,9 @@ class _MainNavigationState extends State<MainNavigation> {
     AdminDashboardScreen(),
     AdminProgramListingScreen(),
     AdminProgramDetailsScreen(),
-    ProfileScreen(),
+    AdminProfileScreen(), // ✅ admin profile
+    AdminSettingsScreen(), // ✅ admin settings
   ];
-
-  // Toggle manually for now (true = admin, false = learner)
-  final bool isAdmin = false;
 
   void _onItemTapped(int index) {
     setState(() {
@@ -58,7 +66,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    final screens = isAdmin ? _adminScreens : _learnerScreens;
+    // ✅ Use widget.isAdmin to decide which set of screens
+    final screens = widget.isAdmin ? _adminScreens : _learnerScreens;
 
     return Scaffold(
       body: Container(
@@ -75,6 +84,10 @@ class _MainNavigationState extends State<MainNavigation> {
           BottomNavigationBarItem(icon: Icon(Icons.list), label: "Programs"),
           BottomNavigationBarItem(icon: Icon(Icons.school), label: "Details"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: "Settings",
+          ), // ✅ new tab
         ],
       ),
     );

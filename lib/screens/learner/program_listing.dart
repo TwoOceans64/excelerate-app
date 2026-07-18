@@ -24,7 +24,10 @@ class LearnerProgramListingScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Available Internships")),
+      appBar: AppBar(
+        title: const Text("Available Internships"),
+        backgroundColor: Colors.deepPurple,
+      ),
       body: Container(
         decoration: BoxDecoration(gradient: AppTheme.excelerateGradient),
         child: Column(
@@ -42,6 +45,22 @@ class LearnerProgramListingScreen extends StatelessWidget {
                 ),
               ),
             ),
+
+            // Filter chips
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                children: const [
+                  Chip(label: Text("Category")),
+                  Chip(label: Text("Level")),
+                  Chip(label: Text("Duration")),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Program cards
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(16),
@@ -49,26 +68,51 @@ class LearnerProgramListingScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final program = internships[index];
                   return Card(
-                    child: ListTile(
-                      title: Text(program["title"]!),
-                      subtitle: Text(
-                        "${program["duration"]} • ${program["level"]}",
-                      ),
-                      trailing: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => LearnerProgramDetailsScreen(
-                                title: program["title"]!,
-                                duration: program["duration"]!,
-                                level: program["level"]!,
-                                skills: program["skills"]!,
-                              ),
+                    elevation: 3,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            program["title"]!,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
                             ),
-                          );
-                        },
-                        child: const Text("Details"),
+                          ),
+                          const SizedBox(height: 8),
+                          Text("${program["duration"]} • ${program["level"]}"),
+                          const SizedBox(height: 8),
+                          Text("Skills: ${program["skills"]}"),
+                          const SizedBox(height: 12),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.orange,
+                              ),
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        LearnerProgramDetailsScreen(
+                                          title: program["title"]!,
+                                          duration: program["duration"]!,
+                                          level: program["level"]!,
+                                          skills: program["skills"]!,
+                                        ),
+                                  ),
+                                );
+                              },
+                              child: const Text("View Details"),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );

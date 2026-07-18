@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
 
 class AdminProgramDetailsScreen extends StatelessWidget {
   const AdminProgramDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Example progress value (0.75 = 75%)
+    const double progressValue = 0.75;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Admin Program Details")),
+      appBar: AppBar(
+        title: const Text("Admin Program Details"),
+        backgroundColor: Colors.deepPurple,
+      ),
       body: Container(
-        decoration: BoxDecoration(gradient: AppTheme.excelerateGradient),
+        color: Colors.white,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -17,29 +22,77 @@ class AdminProgramDetailsScreen extends StatelessWidget {
             children: [
               const Text(
                 "Flutter Virtual Internship",
-                style: TextStyle(fontSize: 20, color: Colors.white),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                "Applicants: 120 Candidates",
-                style: TextStyle(color: Colors.white),
+              const SizedBox(height: 12),
+              const Text("Applicants: 120 Candidates"),
+              const Text("Duration: 8 Weeks"),
+              const Text("Role: Mobile App Engineering Intern"),
+              const Text("Key Requirements: Flutter, Dart, Firebase"),
+              const SizedBox(height: 24),
+
+              // Circular progress chart
+              Center(
+                child: SizedBox(
+                  height: 150,
+                  width: 150,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        value: progressValue,
+                        strokeWidth: 12,
+                        backgroundColor: Colors.grey.shade300,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          Colors.deepPurple,
+                        ),
+                      ),
+                      Text(
+                        "${(progressValue * 100).toInt()}%",
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const Text(
-                "Duration: 8 Weeks",
-                style: TextStyle(color: Colors.white),
+
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                    ),
+                    onPressed: () {
+                      // Approve logic here
+                    },
+                    child: const Text("Approve"),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple,
+                    ),
+                    onPressed: () {
+                      // Edit logic here
+                    },
+                    child: const Text("Edit"),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                    ),
+                    onPressed: () {
+                      // Publish logic here
+                    },
+                    child: const Text("Publish"),
+                  ),
+                ],
               ),
-              const Text(
-                "Role: Mobile App Engineering Intern",
-                style: TextStyle(color: Colors.white),
-              ),
-              const Text(
-                "Requirements: Flutter, Dart, Firebase",
-                style: TextStyle(color: Colors.white),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(onPressed: () {}, child: const Text("Approve")),
-              ElevatedButton(onPressed: () {}, child: const Text("Edit")),
-              ElevatedButton(onPressed: () {}, child: const Text("Publish")),
             ],
           ),
         ),
