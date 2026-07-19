@@ -1,23 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../theme/app_theme.dart';
 
 class LearnerHomeScreen extends StatelessWidget {
   const LearnerHomeScreen({super.key});
 
-  Widget _buildDashboardCard(String title, String subtitle, Color color) {
+  Widget _buildMeetingCard(String title, String time) {
     return Card(
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
+        leading: const Icon(Icons.calendar_today, color: Colors.deepPurple),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(subtitle),
-        trailing: Icon(Icons.arrow_forward_ios, color: color),
+        subtitle: Text(time),
+      ),
+    );
+  }
+
+  Widget _buildInternshipCard(String title, double progress) {
+    return Card(
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: progress,
+              backgroundColor: Colors.grey[300],
+              color: Colors.deepPurple,
+              minHeight: 8,
+            ),
+            const SizedBox(height: 8),
+            Text("${(progress * 100).toInt()}% completed"),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnnouncementCard(String title, String message) {
+    return Card(
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: ListTile(
+        leading: const Icon(Icons.campaign, color: Colors.orange),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(message),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Learner Home"),
@@ -38,26 +82,9 @@ class LearnerHomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Dashboard cards
-            _buildDashboardCard(
-              "Enrolled Programs",
-              "2 Active",
-              Colors.deepPurple,
-            ),
-            _buildDashboardCard(
-              "Upcoming Sessions",
-              "Flutter Workshop at 3 PM",
-              Colors.orange,
-            ),
-            _buildDashboardCard(
-              "Recommended Opportunities",
-              "AI & Data Science Internship",
-              Colors.blue,
-            ),
-
-            const SizedBox(height: 24),
+            // Upcoming Meetings Section
             const Text(
-              "Quick Actions",
+              "Upcoming Meetings",
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -65,27 +92,108 @@ class LearnerHomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('meetings')
+                  .where('userId', isEqualTo: userId)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final meetings = snapshot.data!.docs;
+                if (meetings.isEmpty) {
+                  return const Text(
+                    "No upcoming meetings",
+                    style: TextStyle(color: Colors.white),
+                  );
+                }
+                return Column(
+                  children: meetings.map((doc) {
+                    final data = doc.data() as Map<String, dynamic>;
+                    return _buildMeetingCard(data['title'], data['time']);
+                  }).toList(),
+                );
+              },
+            ),
 
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurple,
+            const SizedBox(height: 24),
+
+            // Active Internships Section
+            const Text(
+              "Active Internships",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
-              onPressed: () =>
-                  Navigator.pushNamed(context, '/learnerProgramListing'),
-              child: const Text("Go to Program Listing"),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-              onPressed: () =>
-                  Navigator.pushNamed(context, '/learnerProgramDetails'),
-              child: const Text("View Program Details"),
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('internships')
+                  .where('userId', isEqualTo: userId)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final internships = snapshot.data!.docs;
+                if (internships.isEmpty) {
+                  return const Text(
+                    "No active internships",
+                    style: TextStyle(color: Colors.white),
+                  );
+                }
+                return Column(
+                  children: internships.map((doc) {
+                    final data = doc.data() as Map<String, dynamic>;
+                    return _buildInternshipCard(
+                      data['title'],
+                      (data['progress'] ?? 0.0).toDouble(),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+
+            const SizedBox(height: 24),
+
+            // Announcements Section
+            const Text(
+              "Announcements",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-              onPressed: () => Navigator.pushNamed(context, '/profile'),
-              child: const Text("Go to Profile"),
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('announcements')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final announcements = snapshot.data!.docs;
+                if (announcements.isEmpty) {
+                  return const Text(
+                    "No announcements",
+                    style: TextStyle(color: Colors.white),
+                  );
+                }
+                return Column(
+                  children: announcements.map((doc) {
+                    final data = doc.data() as Map<String, dynamic>;
+                    return _buildAnnouncementCard(
+                      data['title'],
+                      data['message'],
+                    );
+                  }).toList(),
+                );
+              },
             ),
           ],
         ),

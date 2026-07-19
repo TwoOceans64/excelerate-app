@@ -19,14 +19,24 @@ class LearnerProgramDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Null-safe fallbacks
+    final safeTitle = title.isNotEmpty ? title : "Untitled Program";
+    final safeDuration = duration.isNotEmpty
+        ? duration
+        : "Duration not specified";
+    final safeLevel = level.isNotEmpty ? level : "Level not specified";
+    final safeSkills = skills.isNotEmpty ? skills : "Skills not specified";
+
     return Scaffold(
-      appBar: AppBar(title: Text(title), backgroundColor: Colors.deepPurple),
+      appBar: AppBar(
+        title: Text(safeTitle),
+        backgroundColor: Colors.deepPurple,
+      ),
       body: Container(
         decoration: BoxDecoration(gradient: AppTheme.excelerateGradient),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: ListView(
             children: [
               // Gradient banner style header
               Container(
@@ -37,7 +47,7 @@ class LearnerProgramDetailsScreen extends StatelessWidget {
                   color: Colors.black.withOpacity(0.2),
                 ),
                 child: Text(
-                  title,
+                  safeTitle,
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -48,15 +58,15 @@ class LearnerProgramDetailsScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               Text(
-                "Duration: $duration",
+                "Duration: $safeDuration",
                 style: const TextStyle(color: Colors.white),
               ),
               Text(
-                "Level: $level",
+                "Level: $safeLevel",
                 style: const TextStyle(color: Colors.white),
               ),
               Text(
-                "Skills: $skills",
+                "Skills: $safeSkills",
                 style: const TextStyle(color: Colors.white),
               ),
 
@@ -80,7 +90,7 @@ class LearnerProgramDetailsScreen extends StatelessWidget {
                 onPressed: () {
                   ScaffoldMessenger.of(
                     context,
-                  ).showSnackBar(SnackBar(content: Text("Saved $title")));
+                  ).showSnackBar(SnackBar(content: Text("Saved $safeTitle")));
                 },
                 child: const Text("Save for Later"),
               ),

@@ -18,8 +18,6 @@ class LearnerProgramListingScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ✅ Removed phone number display here
-
             // Filter chips
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -79,9 +77,13 @@ class LearnerProgramListingScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              Text("${data["duration"]} • ${data["level"]}"),
+                              Text(
+                                "${data["duration"] ?? "Unknown"} • ${data["level"] ?? "N/A"}",
+                              ),
                               const SizedBox(height: 8),
-                              Text("Skills: ${data["skills"]}"),
+                              Text(
+                                "Skills: ${data["skills"] ?? "Not specified"}",
+                              ),
                               const SizedBox(height: 12),
                               Align(
                                 alignment: Alignment.centerRight,
@@ -97,10 +99,14 @@ class LearnerProgramListingScreen extends StatelessWidget {
                                             LearnerProgramDetailsScreen(
                                               programId:
                                                   program.id, // ✅ Firestore ID
-                                              title: data["title"] ?? "",
-                                              duration: data["duration"] ?? "",
-                                              level: data["level"] ?? "",
-                                              skills: data["skills"] ?? "",
+                                              title:
+                                                  data["title"] ?? "Untitled",
+                                              duration:
+                                                  data["duration"] ?? "Unknown",
+                                              level: data["level"] ?? "N/A",
+                                              skills:
+                                                  data["skills"] ??
+                                                  "Not specified",
                                             ),
                                       ),
                                     );

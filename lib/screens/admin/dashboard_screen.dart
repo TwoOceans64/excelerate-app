@@ -23,10 +23,7 @@ class AdminDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Admin Home"),
-        backgroundColor: Colors.deepPurple,
-      ),
+      // ✅ Removed AppBar here
       body: Container(
         color: Colors.white,
         child: ListView(

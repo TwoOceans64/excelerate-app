@@ -54,20 +54,21 @@ class _SignupScreenState extends State<SignupScreen> {
       final phoneNumber =
           '$_selectedCountryCode ${_phoneController.text.trim()}';
 
-      // Save user details in Firestore
-      await FirebaseFirestore.instance
+      // ✅ Ensure Firestore learner profile is created
+      final docRef = FirebaseFirestore.instance
           .collection('users')
-          .doc(userCredential.user!.uid)
-          .set({
-            'fullName': _fullNameController.text.trim(),
-            'surname': _surnameController.text.trim(),
-            'email': _emailController.text.trim(),
-            'phoneNumber': phoneNumber,
-            'role': 'learner', // ✅ force learner role
-            'createdAt': FieldValue.serverTimestamp(),
-          });
+          .doc(userCredential.user!.uid);
 
-      // Navigate to learner program listing (no phoneNumber required anymore)
+      await docRef.set({
+        'role': 'learner',
+        'fullName': _fullNameController.text.trim(),
+        'surname': _surnameController.text.trim(),
+        'email': _emailController.text.trim(),
+        'phoneNumber': phoneNumber,
+        'createdAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      // Navigate to learner program listing
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
