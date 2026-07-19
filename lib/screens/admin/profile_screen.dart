@@ -99,14 +99,14 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
   void _editProfile(Map<String, dynamic> data) {
     final nameController = TextEditingController(text: data['name'] ?? '');
     final emailController = TextEditingController(text: data['email'] ?? '');
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text("Edit Admin Profile"),
         content: Form(
-          key: _formKey,
+          key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -134,7 +134,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
-              if (_formKey.currentState!.validate()) {
+              if (formKey.currentState!.validate()) {
                 final user = FirebaseAuth.instance.currentUser;
                 if (user != null) {
                   await FirebaseFirestore.instance

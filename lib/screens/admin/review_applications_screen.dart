@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ReviewApplicationsScreen extends StatelessWidget {
   final String programId;
@@ -143,11 +144,20 @@ class ApplicationDetailScreen extends StatelessWidget {
     Navigator.pop(context); // go back after updating
   }
 
+  Future<void> _openCV(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cvUrl = data['cvUrl']; // ✅ Firestore field for CV link
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Application Details"),
+        title: const Text("Application Details"),
         backgroundColor: Colors.deepPurple,
       ),
       body: Padding(
@@ -165,6 +175,14 @@ class ApplicationDetailScreen extends StatelessWidget {
             Text("Education: ${data['education'] ?? 'N/A'}"),
             Text("Experience: ${data['experience'] ?? 'N/A'}"),
             Text("Skills: ${data['skills'] ?? 'N/A'}"),
+            const SizedBox(height: 16),
+            if (cvUrl != null && cvUrl.isNotEmpty)
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                onPressed: () => _openCV(cvUrl),
+                icon: const Icon(Icons.picture_as_pdf),
+                label: const Text("View CV / Resume"),
+              ),
             const SizedBox(height: 16),
             Text(
               "Status: ${data['status'] ?? 'pending'}",

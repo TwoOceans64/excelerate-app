@@ -188,7 +188,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       const SizedBox(height: 16),
 
                       DropdownButtonFormField<String>(
-                        value: _selectedCountryCode,
+                        initialValue: _selectedCountryCode,
                         decoration: const InputDecoration(
                           labelText: "Country Code",
                           border: OutlineInputBorder(),

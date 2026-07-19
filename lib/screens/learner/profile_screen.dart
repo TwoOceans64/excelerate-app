@@ -69,14 +69,14 @@ class _LearnerProfileScreenState extends State<LearnerProfileScreen> {
       text: data['phoneNumber'] ?? '',
     );
 
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text("Edit Profile"),
         content: Form(
-          key: _formKey,
+          key: formKey,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -124,7 +124,7 @@ class _LearnerProfileScreenState extends State<LearnerProfileScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
-              if (_formKey.currentState!.validate()) {
+              if (formKey.currentState!.validate()) {
                 final user = FirebaseAuth.instance.currentUser;
                 if (user != null) {
                   await FirebaseFirestore.instance

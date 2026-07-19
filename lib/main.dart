@@ -10,7 +10,7 @@ void main() async {
       apiKey: "AIzaSyDgWvC2FOtrdlYPY31M1122MwOF20OczzY",
       authDomain: "excelerate-app-df201.firebaseapp.com",
       projectId: "excelerate-app-df201",
-      storageBucket: "excelerate-app-df201.firebasestorage.app",
+      storageBucket: "excelerate-app-df201.appspot.com", // ✅ fixed value
       messagingSenderId: "98546363956",
       appId: "1:98546363956:web:e17d01bfc45fb465222461",
       measurementId: "G-B6DD0JDWT6",
