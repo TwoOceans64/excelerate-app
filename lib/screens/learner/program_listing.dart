@@ -18,7 +18,7 @@ class LearnerProgramListingScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Filter chips
+            // Filter chips (static for now, can be wired later)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Wrap(
@@ -37,6 +37,10 @@ class LearnerProgramListingScreen extends StatelessWidget {
               child: StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
                     .collection('programs')
+                    .where(
+                      "status",
+                      isEqualTo: "active",
+                    ) // ✅ only active internships
                     .snapshots(),
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
@@ -49,7 +53,9 @@ class LearnerProgramListingScreen extends StatelessWidget {
                   final programs = snapshot.data!.docs;
 
                   if (programs.isEmpty) {
-                    return const Center(child: Text("No programs available"));
+                    return const Center(
+                      child: Text("No active internships available"),
+                    );
                   }
 
                   return ListView.builder(

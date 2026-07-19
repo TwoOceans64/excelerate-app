@@ -1,9 +1,66 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../theme/app_theme.dart';
-import '../main_navigation.dart'; // ✅ import so we can navigate correctly
+import '../learner/learner_dashboard.dart'; // ✅ import dashboard
+import '../learner/program_listing.dart'; // ✅ import program listing
 
-class LearnerLoginScreen extends StatelessWidget {
+class LearnerLoginScreen extends StatefulWidget {
   const LearnerLoginScreen({super.key});
+
+  @override
+  State<LearnerLoginScreen> createState() => _LearnerLoginScreenState();
+}
+
+class _LearnerLoginScreenState extends State<LearnerLoginScreen> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  bool loading = false;
+
+  Future<void> _login() async {
+    setState(() => loading = true);
+
+    try {
+      // ✅ Sign in with Firebase Auth
+      final userCredential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(
+            email: emailController.text.trim(),
+            password: passwordController.text.trim(),
+          );
+      final user = userCredential.user;
+
+      if (user != null) {
+        // ✅ Check if learner has approved applications
+        final snapshot = await FirebaseFirestore.instance
+            .collection("applications")
+            .where("userId", isEqualTo: user.uid)
+            .where("status", isEqualTo: "approved")
+            .get();
+
+        if (snapshot.docs.isNotEmpty) {
+          // ✅ Redirect to Learner Dashboard
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const LearnerDashboardScreen()),
+          );
+        } else {
+          // ✅ Redirect to Program Listing
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const LearnerProgramListingScreen(),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Login failed: $e")));
+    } finally {
+      setState(() => loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,21 +84,13 @@ class LearnerLoginScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   TextField(
+                    controller: emailController,
                     decoration: const InputDecoration(labelText: "Email"),
                   ),
                   TextField(
+                    controller: passwordController,
                     decoration: const InputDecoration(labelText: "Password"),
                     obscureText: true,
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        // Forgot password logic here
-                      },
-                      child: const Text("Forgot Password?"),
-                    ),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -49,25 +98,10 @@ class LearnerLoginScreen extends StatelessWidget {
                       backgroundColor: Colors.deepPurple,
                       minimumSize: const Size.fromHeight(45),
                     ),
-                    onPressed: () {
-                      // ✅ Navigate into learner flow
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              const MainNavigation(isAdmin: false),
-                        ),
-                      );
-                    },
-                    child: const Text("Login"),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.login, color: Colors.redAccent),
-                    label: const Text("Continue with Google"),
-                    onPressed: () {
-                      // Google sign-in logic here
-                    },
+                    onPressed: loading ? null : _login,
+                    child: loading
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Text("Login"),
                   ),
                   const SizedBox(height: 12),
                   TextButton(
